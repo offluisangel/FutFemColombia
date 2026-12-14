@@ -121,7 +121,9 @@ CREATE INDEX idx_scorers_season_pos ON scorers(season_id, pos);
 -- ---------------------------------------------------------------------------
 CREATE TABLE standings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  team_id UUID UNIQUE NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  season_id UUID NOT NULL REFERENCES seasons(id),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  CONSTRAINT standings_season_team_key UNIQUE (season_id, team_id),
   pos INTEGER NOT NULL,
   pts INTEGER NOT NULL DEFAULT 0,
   pj INTEGER NOT NULL DEFAULT 0,
