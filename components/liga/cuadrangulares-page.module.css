@@ -39,9 +39,10 @@
   margin-block: 0.75rem;
 }
 
-.ball {
-  width: 24%;
-  color: var(--pink);
+.logo {
+  width: min(16%, 10rem);
+  height: auto;
+  margin-right: 3%;
 }
 
 .kicker,
@@ -359,15 +360,16 @@
   }
 
   .hero h1 {
-    margin-top: 1.5rem;
+    margin-top: 2rem;
     font-size: 8.6vw;
   }
 
-  .ball {
+  .logo {
     position: absolute;
     right: 0;
     top: 0.5rem;
-    width: min(23%, 6rem);
+    width: min(17%, 3.75rem);
+    margin-right: 0;
   }
 
   .kicker {

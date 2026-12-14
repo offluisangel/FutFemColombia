@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { StandingsTable, type TeamStanding } from "@/components/liga/standings-table";
@@ -270,7 +271,7 @@ export function HomePageClient({
 
       <section className={styles.cover} aria-labelledby="page-title">
         <div className={styles.print} aria-hidden="true">
-          <Icon iconNode={soccerBall} strokeWidth={1.35} />
+          <Image src="/icon.webp" width={297} height={295} alt="" />
         </div>
         <p className={styles.issue}>{buildSeasonLabel(seasonName)}</p>
         <h1 id="page-title">

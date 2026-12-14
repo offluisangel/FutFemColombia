@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { SiteHeader, type TeamInfo } from "@/components/liga/site-header";
 import { TeamShield } from "@/components/liga/team-shield";
@@ -188,23 +189,6 @@ function FinalMatchup({ tie }: { tie: Tie }) {
   );
 }
 
-function MatchBall() {
-  return (
-    <svg className={styles.ball} viewBox="0 0 300 180" aria-hidden="true">
-      <g transform="rotate(-12 185 90)">
-        <path fill="currentColor" d="M0 42h182v20H64l42-10zm48 33h130v31H0l92-17zm28 44h114v22H18l81-12z" />
-        <circle cx="185" cy="90" r="80" fill="var(--ink)" />
-        <circle cx="185" cy="90" r="73" fill="var(--paper)" />
-        <g fill="var(--ink)" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round">
-          <path d="M185 58l30 22-12 35h-36l-12-35zM164 19l21 14 21-14zm-53 71 20-18-7-24zm148 0-20-18 7-24zM128 136l24-1 9 24zm114 0-24-1-9 24z" />
-          <path fill="none" d="M185 33v25M131 72l24 8m60 0 24-8m-87 63 15-20m36 0 15 20" />
-        </g>
-      </g>
-      <path fill="var(--lime)" d="M260 0q0 32 36 32-36 0-36 32 0-32-36-32 36 0 36-32M91 133q0 19 22 19-22 0-22 19 0-19-22-19 22 0 22-19" />
-    </svg>
-  );
-}
-
 function formatUpdatedAt(value: string | null) {
   if (!value) return null;
   return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
@@ -242,7 +226,7 @@ export function CuadrangularesClient({
             <p>Tabla, resultados y próximos partidos.</p>
             {data?.updatedAt && <p className={styles.updated}>Última actualización: {formatUpdatedAt(data.updatedAt)}</p>}
           </div>
-          <MatchBall />
+          <Image className={styles.logo} src="/icon.webp" width={297} height={295} alt="" />
         </header>
 
         <section>

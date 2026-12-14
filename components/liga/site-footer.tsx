@@ -36,7 +36,6 @@ export async function SiteFooter() {
           </div>
         </Link>
 
-        <Link className="text-sm font-bold hover:underline" href="/cuadrangulares">Cuadrangulares ↗</Link>
         <div className="flex shrink-0 items-center gap-1.5">
           {SOCIAL_LINKS.map(({ Icon, href, label }) => (
             <a

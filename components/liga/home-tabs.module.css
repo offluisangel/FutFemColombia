@@ -122,15 +122,12 @@
   inset: 8% 10% 8% 30%;
   background: radial-gradient(var(--lime) 1px,transparent 1.5px) 0 0 / 7px 7px;
 }
-.print svg {
+.print img {
   z-index: 1;
-  width: min(68%,18rem);
+  width: min(64%, 16rem);
   height: auto;
-  border-radius: 50%;
-  background: var(--lime);
-  transform: rotate(32deg);
-  box-shadow: -.055em .055em var(--color-background);
-  font-size: 10rem;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 .4rem .5rem #190f2077);
 }
 .action {
   min-height: 44px;
@@ -213,7 +210,7 @@
   .cover { padding-block: 1.5rem; }
   .cover h1 { font-size: 9.1vw; }
   .print { width: 35%; inset: auto -5% 0 auto; height: 58%; }
-  .print svg { width: 78%; }
+  .print img { width: 74%; }
   .issue, .action { font-size: .69rem; }
   .fixtures li > div:has(strong) {
     display: grid;
@@ -231,7 +228,7 @@
 }
 @media (max-width: 375px) {
   .index [role="tab"] svg { display: none; }
-  .print { right: -10%; }
+  .print { right: -5%; }
   .action { font-size: .63rem; padding-inline: .6rem; }
   .filterButton { font-size: .67rem; letter-spacing: 0; }
 }
