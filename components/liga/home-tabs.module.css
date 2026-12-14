@@ -36,12 +36,11 @@
 }
 
 .edition {
+  composes: frame from "./edition-frame.module.css";
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
-  background: #190f20;
-  color: #fff9ef;
 }
 
 /* Limit the print palette to the edition, not the shared shield carousel. */

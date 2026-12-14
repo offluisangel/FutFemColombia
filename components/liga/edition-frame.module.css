@@ -1,0 +1,18 @@
+/* The translucent carousel originally sat over the global lavender background. */
+.frame {
+  --masthead-height: 6.75rem;
+  background: linear-gradient(to bottom, var(--background) var(--masthead-height), #190f20 var(--masthead-height));
+  color: #fff9ef;
+}
+
+.frame > header {
+  color: var(--foreground);
+}
+
+@media (max-width: 23rem) {
+  .frame:has(header a[href="/"]) { --masthead-height: 8rem; }
+}
+
+@media (min-width: 48rem) {
+  .frame { --masthead-height: 3.8125rem; }
+}

@@ -1,7 +1,6 @@
 .page {
+  composes: frame from "./edition-frame.module.css";
   min-height: 100vh;
-  background: #190f20;
-  color: #fff9ef;
 }
 
 .edition {

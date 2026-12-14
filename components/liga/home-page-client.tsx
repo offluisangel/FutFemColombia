@@ -247,7 +247,9 @@ export function HomePageClient({
   ).flatMap(day => day.partidos).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4);
   const seasonYearLabel = seasonYear(seasonName);
   const finalStageHeading =
-    finalStageStatus === "final_running"
+    finalStageStatus === "finished"
+      ? `Temporada finalizada · ${seasonYearLabel}`
+      : finalStageStatus === "final_running"
       ? `Final ${seasonYearLabel}`
       : finalStageStatus === "semifinals_running"
         ? `Semifinales ${seasonYearLabel}`
