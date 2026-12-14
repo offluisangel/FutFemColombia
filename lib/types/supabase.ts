@@ -35,6 +35,7 @@ export type Match = {
 
 export type Standing = {
   id: string;
+  season_id: string;
   team_id: string;
   pos: number;
   pts: number;

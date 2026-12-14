@@ -26,10 +26,15 @@ DIMAYOR_COMPETITION_ID=171697   # solo para scorers
 | `pnpm scrape:cuadrangular-matches` | Partidos del cuadrangular (Win Sports) |
 ---
 
-- Para apuntar a una competición diferente (nueva temporada), añade a `.env.local`:
+## Cambio de temporada
+
+Activar una temporada no cambia la competición externa. La escritura comprueba el año de la fuente contra el nombre de la temporada activa antes de actualizar datos. Para Win Sports, actualiza los identificadores de ambas fases en `lib/winsports-api.ts` y `WIN_SPORTS_YEAR` en `lib/save-to-supabase.ts` juntos (actualmente 2026). Confirma también la temporada de las tablas HTML. Regenera las vistas previas de posiciones y goleadoras después de un cambio de temporada.
+
+La competición predeterminada de Dimayor corresponde a 2026. Para una competición diferente, configura ambos valores en el entorno donde se ejecute la importación (en local, `.env.local`):
 
 ```env
 DIMAYOR_COMPETITION_ID=<nuevo-id>
+DIMAYOR_COMPETITION_YEAR=<año-de-cuatro-cifras>
 ```
 
 ---

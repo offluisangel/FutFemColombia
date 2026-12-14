@@ -24,6 +24,7 @@ vi.mock("@/lib/save-to-supabase", () => ({
   saveMatchesToSupabase: vi.fn(),
   saveResultsToSupabase: vi.fn(),
   saveStandingsToSupabase: vi.fn(),
+  saveScorersToSupabase: vi.fn(),
   saveUpcomingToSupabase: vi.fn(),
 }))
 
@@ -35,21 +36,20 @@ type Row = Record<string, unknown>
 
 function buildSupabaseMock(tables: Record<string, Row[]>) {
   const root: any = {}
-  let currentTable = ""
-  root.from = (t: string) => {
-    currentTable = t
+  root.from = vi.fn((t: string) => {
+    let rows = tables[t] ?? []
     const q: any = {
       select: () => q,
-      eq: () => q,
-      single: () =>
-        Promise.resolve({ data: tables[currentTable]?.[0] ?? null, error: null }),
-      maybeSingle: () =>
-        Promise.resolve({ data: tables[currentTable]?.[0] ?? null, error: null }),
+      eq: (key: string, value: unknown) => {
+        rows = rows.filter(row => row[key] === value)
+        return q
+      },
+      maybeSingle: () => Promise.resolve({ data: rows[0] ?? null, error: null }),
       then: (res: any) =>
-        Promise.resolve({ data: tables[currentTable] ?? [], error: null }).then(res),
+        Promise.resolve({ data: rows, error: null }).then(res),
     }
     return q
-  }
+  })
   return { supabase: root as unknown as SupabaseClient, tables }
 }
 
@@ -162,14 +162,54 @@ describe("applyScraperData", () => {
   })
 })
 
+it("no compara goleadoras contra otra temporada", async () => {
+  const { supabase } = buildSupabaseMock({
+    seasons: [{ id: "2027", is_active: true }],
+    scorers: [{ season_id: "2026", player_id: 5, goals: 12 }],
+  })
+  const raw = [{ player_id: 5, name: "Ana", goals: 1 }]
+  await expect(applyScraperData("scorers", raw, supabase)).rejects.toThrow("sin temporada")
+  const preview = await buildScraperPreview("scorers", raw, supabase)
+  await applyScraperData("scorers", JSON.parse(JSON.stringify(raw)), supabase)
+  expect(save.saveScorersToSupabase).toHaveBeenCalledWith([{ ...raw[0], season_id: "2027" }], supabase)
+  expect(preview.diff[0]).toMatchObject({ type: "create", after: { goals: 1, season_id: "2027" } })
+})
+
 describe("buildScraperPreview standings", () => {
+  const row = { pos: 1, name: "Cali", pts: 3, pj: 1, pg: 1, pe: 0, pp: 0, gf: 2, gc: 0, dif: 2 }
+
+  it("sin temporada activa no consulta posiciones ni permite aplicar", async () => {
+    const { supabase } = buildSupabaseMock({})
+    const raw = [{ ...row }]
+    const preview = await buildScraperPreview("standings", raw, supabase)
+    expect(preview).toMatchObject({ normalized: [], diff: [], warnings: ["No hay temporada activa."] })
+    expect(supabase.from).not.toHaveBeenCalledWith("standings")
+    await expect(applyScraperData("standings", raw, supabase)).rejects.toThrow("sin temporada")
+    expect(save.saveStandingsToSupabase).not.toHaveBeenCalled()
+  })
+
+  it("ignora la tabla anterior y conserva la temporada al aplicar el HTML guardado", async () => {
+    const { supabase } = buildSupabaseMock({
+      seasons: [{ id: "2027", is_active: true }],
+      teams: [{ id: "t1", name: "Cali" }],
+      standings: [{ season_id: "2026", team_id: "t1" }],
+    })
+    const raw = [{ ...row }]
+    const preview = await buildScraperPreview("standings-html", raw, supabase)
+    expect(preview.diff[0]).toMatchObject({ type: "create", after: { season_id: "2027" } })
+    expect(preview.normalized[0]).toMatchObject({ season_id: "2027" })
+    await applyScraperData("standings-html", JSON.parse(JSON.stringify(raw)), supabase)
+    expect(save.saveStandingsToSupabase).toHaveBeenCalledWith([{ ...row, season_id: "2027" }], supabase)
+  })
+
   it("genera diff update para equectores existentes y create para nuevos", async () => {
     const { supabase } = buildSupabaseMock({
+      seasons: [{ id: "2027", is_active: true }],
       teams: [
         { id: "t1", name: "Cali", full_name: "Deportivo Cali", slug: "cali", city: null, shield_url: null },
       ],
       standings: [
-        { team_id: "t1", pos: 1, pts: 10, pj: 5, pg: 5, pe: 0, pp: 0, gf: 9, gc: 1, dif: 8 },
+        { season_id: "2027", team_id: "t1", pos: 1, pts: 10, pj: 5, pg: 5, pe: 0, pp: 0, gf: 9, gc: 1, dif: 8 },
       ],
     })
 

@@ -1,3 +1,4 @@
+import { getActiveSeason } from "@/lib/liga/active-season"
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAdminAction } from "@/lib/admin/audit";
@@ -13,11 +14,21 @@ export async function PUT(req: NextRequest) {
   if (!Array.isArray(standings))
     return apiError("standings must be an array", 400, "BAD_REQUEST");
 
-  const ids = standings.map((row) => row.id).filter(Boolean);
-  const { data: beforeRows } = await supabase
+  const season = await getActiveSeason(supabase);
+  if (!season) return apiError("No hay temporada activa.", 409, "NO_ACTIVE_SEASON");
+
+  const ids = standings.map((row) => row?.id);
+  if (ids.some((id) => typeof id !== "string" || !id))
+    return apiError("Identificador de posición inválido.", 400, "BAD_REQUEST");
+  const { data: beforeRows, error: readError } = await supabase
     .from("standings")
     .select("*")
+    .eq("season_id", season.id)
     .in("id", ids);
+  if (readError) return apiError(readError.message);
+  const activeIds = new Set(beforeRows?.map((row) => row.id));
+  if (ids.some((id) => !activeIds.has(id)))
+    return apiError("Las posiciones no corresponden a la temporada activa.", 409, "STALE_STANDINGS");
 
   for (const row of standings) {
     const { error } = await supabase
@@ -33,6 +44,7 @@ export async function PUT(req: NextRequest) {
         gc: row.gc,
         dif: row.dif,
       })
+      .eq("season_id", season.id)
       .eq("id", row.id);
 
     if (error) return apiError(error.message);

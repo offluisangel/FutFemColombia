@@ -11,7 +11,7 @@ export function AdminCard({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-[color:var(--color-border)]/35 bg-[color:var(--color-card)]/70 shadow-sm backdrop-blur-sm transition-shadow duration-200 hover:shadow-md",
+        "min-w-0 rounded-lg border border-[color:var(--color-border)]/35 bg-[color:var(--color-card)]",
         className,
       )}
     >
@@ -39,11 +39,11 @@ export function AdminCardHeader({
       )}
     >
       <div className="min-w-0 flex-1">
-        <h2 className="font-serif text-lg font-bold uppercase tracking-tight text-[color:var(--color-foreground)]">
+        <h2 className="text-xl font-bold uppercase tracking-tight text-[color:var(--color-foreground)]">
           {title}
         </h2>
         {description && (
-          <p className="mt-1 font-mono text-xs text-[color:var(--color-foreground)]/65">
+          <p className="mt-1 text-sm text-[color:var(--color-foreground)]/65">
             {description}
           </p>
         )}

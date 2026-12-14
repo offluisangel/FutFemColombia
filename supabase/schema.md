@@ -7,7 +7,7 @@
 | `teams` | Equipos participantes (nombre, slug, escudo) | Admin |
 | `seasons` | Temporadas (una activa a la vez) | Admin |
 | `matches` | Partidos del calendario (jornada, marcador, fecha) | Admin |
-| `standings` | Tabla de posiciones por equipo | Admin |
+| `standings` | Tabla de posiciones por temporada y equipo | Admin |
 | `scraper_runs` | Historial de ejecuciones de scrapers + previews | Admin |
 | `stage_standings` | Posiciones por grupo de fase final | Admin |
 | `scorers` | Goleadoras por temporada | Admin |
@@ -76,10 +76,15 @@ Permite el upsert idempotente (`ON CONFLICT`) de los scrapers y evita partidos d
 
 ### standings
 
+Antes de desplegar, pausa las importaciones y respalda la tabla. Verifica que las filas históricas corresponden a 2026 y que existe una única temporada llamada `2026`. Aplica `00008_season_standings.sql` y despliega el código compatible antes de reanudar las importaciones. Si hay filas y la temporada falta o está duplicada, la transacción se revierte. Una temporada nueva comienza sin posiciones. Regenera las vistas previas pendientes de posiciones y goleadoras. Antes de importar, comprueba que los identificadores de Win Sports y Dimayor corresponden a la temporada activa: cambiar la temporada en el panel no cambia las fuentes externas. No reviertas al esquema de equipo único si ya hay varias temporadas: restaura el respaldo en un entorno aislado y reconcilia los datos primero.
+
+Prueba aislada: `bash supabase/tests/season-standings.sh` (Docker, sin conexión a Supabase).
+
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | UUID PK | `gen_random_uuid()` |
-| `team_id` | UUID UNIQUE FK → teams | `ON DELETE CASCADE` |
+| `season_id` | UUID FK → seasons | Obligatoria; no eliminar temporadas con posiciones |
+| `team_id` | UUID FK → teams | `ON DELETE CASCADE`; único por temporada |
 | `pos` | INTEGER | Posición |
 | `pts` | INTEGER | Puntos |
 | `pj` / `pg` / `pe` / `pp` | INTEGER | Jugados / ganados / empatados / perdidos |
@@ -151,4 +156,4 @@ reemplaza las políticas históricas que solo exigían una sesión autenticada.
 - Los upserts de `lib/save-to-supabase.ts` dependen de:
   - `teams.slug` (conflicto de upsert de equipos).
   - `matches_unique` (conflicto de upsert de partidos).
-  - `standings.team_id` (conflicto de upsert de posiciones).
+  - `standings(season_id, team_id)` (conflicto de upsert de posiciones).

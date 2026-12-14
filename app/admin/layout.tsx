@@ -1,3 +1,4 @@
+import "./edition.css";
 import type React from "react";
 import type { Metadata } from "next";
 
@@ -11,5 +12,5 @@ export default function AdminRootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <div className="admin-edition">{children}</div>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { StandingsTable, type TeamStanding } from "@/components/liga/standings-table";
@@ -47,9 +48,9 @@ function OverviewFixtures({
         <li key={`${match.jornada}-${match.local}-${match.visitante}-${index}`} className="py-4 first:pt-0 last:pb-0">
           <p className="mb-3 font-mono text-xs text-[color:var(--color-foreground-muted)]">
             {formatMatchDate(match.fecha, match.hora)}
-            {match.phase_label ? ` · ${match.phase_label}` : match.group_name ? ` · Grupo ${match.group_name}` : ""}
+            {match.phase_label ? ` — ${match.phase_label}` : match.group_name ? `, grupo ${match.group_name}` : ""}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <TeamShield teamName={match.local} shieldUrl={match.shield_local} sizeClassName="h-8 w-8" />
             <span className="min-w-0 flex-1 font-mono text-sm">{match.local}</span>
             <span className="font-serif text-xs text-[color:var(--color-foreground-muted)]">VS</span>
@@ -239,10 +240,17 @@ export function HomePageClient({
   const hasExtraFechas = hasCuadrangular || hasSemifinales || hasGranFinal;
   const hasKnockout = knockoutUpcoming.length > 0;
   const isRegularFinished = upcoming.length === 0 && matchdays.length > 0;
-  const showFinalBanner = finalStageActive;
+  const showFinalBanner = finalStageActive || hasExtraFechas;
+  const hasUpcoming = hasKnockout || cuadrangularUpcoming.length > 0 || upcoming.length > 0;
+  const recent = hasUpcoming ? [] : filterHomeMatchdays(
+    [...matchdays, ...cuadrangularMatchdays, ...semifinalMatchdays, ...finalMatchdays],
+    "results",
+  ).flatMap(day => day.partidos).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4);
   const seasonYearLabel = seasonYear(seasonName);
   const finalStageHeading =
-    finalStageStatus === "final_running"
+    finalStageStatus === "finished"
+      ? `Temporada ${seasonYearLabel} finalizada`
+      : finalStageStatus === "final_running"
       ? `Final ${seasonYearLabel}`
       : finalStageStatus === "semifinals_running"
         ? `Semifinales ${seasonYearLabel}`
@@ -258,56 +266,53 @@ export function HomePageClient({
   );
 
   return (
-    <main className="flex min-h-screen flex-col overflow-x-hidden bg-[color:var(--color-background)] text-[color:var(--color-foreground)]">
+    <main className={styles.edition}>
       <SiteHeader teams={teams} />
 
-      <section className="px-4 pt-28 pb-8 md:px-8 md:pt-20" aria-labelledby="page-title">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-            <div>
-              <p className="mb-2 font-mono text-xs text-[color:var(--color-primary)]">{buildSeasonLabel(seasonName)}</p>
-              <h1 id="page-title" className="max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight">
-                Liga Femenina de <span className="text-[color:var(--color-primary)]">Colombia</span>
-              </h1>
-              <p className="mt-3 max-w-2xl font-mono text-sm text-[color:var(--color-foreground-muted)] md:text-base">
-                Sigue el fútbol femenino colombiano. Resultados en vivo, clasificación actualizada y el calendario completo de la liga.
-              </p>
-            </div>
-            <button type="button" onClick={() => { setActiveTab("calendario"); setCalendarFilter("upcoming"); setFechasPhase(selectHomeUpcomingPhase({ knockoutUpcoming, cuadrangularUpcoming, upcoming, finalMatchdays, semifinalMatchdays, cuadrangularMatchdays, regularMatchdays: matchdays })); }} className="inline-flex w-fit items-center gap-2 rounded-full bg-[color:var(--color-primary)] px-5 py-3 font-mono text-xs font-semibold uppercase text-[color:var(--color-primary-foreground)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)]">
-              Ver todos los partidos <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          </div>
+      <section className={styles.cover} aria-labelledby="page-title">
+        <div className={styles.print} aria-hidden="true">
+          <Image src="/icon.webp" width={297} height={295} alt="" />
         </div>
+        <p className={styles.issue}>{buildSeasonLabel(seasonName)}</p>
+        <h1 id="page-title">
+          Liga Femenina <span>de Colombia</span>
+        </h1>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("calendario");
+            setCalendarFilter(hasUpcoming ? "upcoming" : "all");
+            if (hasUpcoming) {
+              setFechasPhase(selectHomeUpcomingPhase({
+                knockoutUpcoming, cuadrangularUpcoming, upcoming, finalMatchdays,
+                semifinalMatchdays, cuadrangularMatchdays, regularMatchdays: matchdays,
+              }));
+            }
+          }}
+          className={styles.action}
+        >
+          {hasUpcoming ? "Ver próximos partidos" : "Ver calendario"} <ArrowRight size={17} aria-hidden="true" />
+        </button>
       </section>
 
       {showFinalBanner && (
-        <section className="px-4 md:px-8 pb-8" aria-labelledby="fase-final-heading">
-          <div className="container mx-auto max-w-4xl">
-            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--color-primary)]/30 bg-[color:var(--color-primary)]/[0.08] p-5 md:flex md:items-center md:justify-between md:gap-8 md:p-6">
-              <div className="relative">
-                <h2 id="fase-final-heading" className="mt-1 font-serif text-2xl font-bold uppercase tracking-tight md:text-3xl">{finalStageHeading}</h2>
-                <p className="mt-2 max-w-xl font-mono text-xs leading-relaxed text-[color:var(--color-foreground)]/70 md:text-sm">
-                  La fase regular terminó. Sigue aquí los grupos, llaves, resultados y cruces por el título.
-                </p>
-              </div>
-              <a href="/cuadrangulares" className="relative mt-5 inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[color:var(--color-primary-foreground)] transition-transform hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)] md:mt-0">
-                Ver fase final
-                <ArrowRight size={15} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+        <section className={styles.finals} aria-labelledby="fase-final-heading">
+          <h2 id="fase-final-heading">{finalStageHeading}</h2>
+          <a href="/cuadrangulares">
+            Ver fase final <ArrowRight size={18} aria-hidden="true" />
+          </a>
         </section>
       )}
 
       {/* Main Content with Tabs */}
       <section className="flex-1 px-4 md:px-8 pb-12">
-        <div className="container mx-auto">
+        <div className={styles.pages}>
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
             className="w-full max-w-6xl mx-auto"
           >
-            <TabsList className="w-full md:w-auto rounded-full border border-[color:var(--color-border)]/25 bg-[color:var(--color-card)]/10 p-1.5 mb-4 flex flex-nowrap justify-center gap-1.5 md:gap-2 overflow-x-auto shadow-[inset_0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] scrollbar-none">
+            <TabsList className={styles.index} aria-label="Secciones de la liga">
               <TabPill value="resumen" active={activeTab === "resumen"} reduced={reduced}>
                 <Trophy size={14} className="md:w-4 md:h-4" />
                 Resumen
@@ -326,17 +331,32 @@ export function HomePageClient({
             <TabsContent value="resumen" className="mt-0">
               <motion.div
                 key={`tab-${activeTab === "resumen"}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]"
+                className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]"
               >
-                <section id="proximos-partidos" aria-labelledby="upcoming-title" className="order-1 min-w-0 rounded-2xl bg-[var(--lavender-950)] p-5 md:p-6 lg:order-2">
+                <section id="proximos-partidos" aria-labelledby="upcoming-title" className={`${styles.fixtures} order-1 min-w-0 lg:order-2`}>
                   <div className="mb-4 flex items-baseline justify-between gap-3">
-                    <h2 id="upcoming-title" className="font-serif text-2xl font-bold">Próximos partidos</h2>
+                    <h2 id="upcoming-title" className="font-serif text-2xl font-bold">{recent.length ? "Últimos resultados" : "Próximos partidos"}</h2>
                     <button type="button" onClick={() => { setActiveTab("calendario"); setCalendarFilter("all"); }} className="font-mono text-xs text-[color:var(--color-foreground-muted)] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]">Ver calendario</button>
                   </div>
-                  {hasKnockout ? (
+                  {recent.length ? (
+                    <ul className="divide-y divide-white/15">
+                      {recent.map(match => (
+                        <li key={`${match.fecha}-${match.local}-${match.visitante}`} className="py-4">
+                          <p className="mb-3 font-mono text-xs">{formatMatchDate(match.fecha, match.hora)}</p>
+                          <div className="flex items-center gap-2 text-sm">
+                            <TeamShield teamName={match.local} shieldUrl={match.shield_local} sizeClassName="size-7" />
+                            <span className="min-w-0 flex-1">{match.local}</span>
+                            <strong className="text-xl text-[var(--lime)]">{match.local_score} – {match.away_score}</strong>
+                            <span className="min-w-0 flex-1 text-right">{match.visitante}</span>
+                            <TeamShield teamName={match.visitante} shieldUrl={match.shield_away} sizeClassName="size-7" />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : hasKnockout ? (
                     <>
                       <p className="mb-3 font-mono text-xs uppercase text-[color:var(--color-primary)]">{knockoutUpcoming[0]?.phase_label ?? "Eliminatorias"}</p>
                       <OverviewFixtures upcoming={knockoutUpcoming} nextJornada={knockoutUpcoming[0]?.jornada ?? null} seasonYear={seasonYearLabel} />
@@ -350,11 +370,7 @@ export function HomePageClient({
                     <OverviewFixtures upcoming={upcoming} nextJornada={nextJornada} seasonYear={seasonYearLabel} />
                   )}
                 </section>
-                <section aria-labelledby="classification-title" className="order-2 min-w-0 overflow-x-auto lg:order-1">
-                  <div className="mb-4 flex items-baseline justify-between gap-3">
-                    <h2 id="classification-title" className="font-serif text-2xl font-bold">Clasificación</h2>
-                    <span className="rounded-lg bg-[color:var(--color-card)] px-3 py-1 font-mono text-xs">Regular</span>
-                  </div>
+                <section aria-label="Clasificación" className={`${styles.table} order-2 min-w-0 lg:order-1`}>
                   <StandingsTable teams={standings} />
                 </section>
               </motion.div>
@@ -363,7 +379,7 @@ export function HomePageClient({
             <TabsContent value="goleadoras" className={`mt-0 ${styles.scorers}`}>
               <motion.div
                 key={`tab-${activeTab === "goleadoras"}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
               >
@@ -375,7 +391,7 @@ export function HomePageClient({
             <TabsContent value="calendario" className={`mt-3 sm:mt-4 ${styles.calendar}`}>
               <motion.div
                 key={`tab-${activeTab === "calendario"}-${fechasPhase}-${calendarFilter}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
                 className="space-y-4"

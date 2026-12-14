@@ -1,3 +1,4 @@
+import { getActiveSeason } from "@/lib/liga/active-season"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
@@ -173,12 +174,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!team) notFound()
 
   const supabase = await createClient()
-  const year = seasonYear(await getActiveSeasonName())
+  const season = await getActiveSeason(supabase)
+  const year = seasonYear(season?.name ?? null)
 
   const [teamsRes, standingsRes, allMatchesRes] = await Promise.all([
     supabase.from("teams").select("id, name, slug, shield_url"),
-    supabase.from("standings").select("pos, team_id, pts, pj, pg, pe, pp, gf, gc, dif"),
-    supabase.from("matches").select("local_score, away_score, local_team_id, away_team_id, match_date, match_time, jornada, status, phase, leg"),
+    season ? supabase.from("standings").select("pos, team_id, pts, pj, pg, pe, pp, gf, gc, dif").eq("season_id", season.id) : { data: [] },
+    season ? supabase.from("matches").select("local_score, away_score, local_team_id, away_team_id, match_date, match_time, jornada, status, phase, leg").eq("season_id", season.id) : { data: [] },
   ])
 
   const dbTeams = teamsRes.data ?? []

@@ -440,7 +440,7 @@ export function MatchesTable({
                           {local}
                         </p>
                         <p className="font-mono text-xs text-[color:var(--color-foreground)]/65">
-                          vs {away} · {m.phase}{m.group_name ? ` · Grupo ${m.group_name}` : ""}
+                          vs {away} — {m.phase}{m.group_name ? `, grupo ${m.group_name}` : ""}
                         </p>
                       </div>
                       <AdminBadge status={m.status} />
@@ -561,7 +561,7 @@ export function MatchesTable({
                               {local}
                             </p>
                             <p className="font-mono text-xs text-[color:var(--color-foreground)]/65">
-                              vs {away} · {m.phase}{m.group_name ? ` · Grupo ${m.group_name}` : ""}
+                              vs {away} — {m.phase}{m.group_name ? `, grupo ${m.group_name}` : ""}
                             </p>
                           </div>
                         </TableCell>

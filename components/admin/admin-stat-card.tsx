@@ -26,9 +26,9 @@ export function AdminStatCard({
           <p className="font-mono text-xs uppercase tracking-wider text-[color:var(--color-foreground)]/60">
             {title}
           </p>
-          <p className={`mt-2 text-3xl font-black ${toneClass}`}>{value}</p>
+          <p className={`mt-2 text-4xl font-black italic tracking-tight ${toneClass}`}>{value}</p>
         </div>
-        <div className="rounded-full border border-[color:var(--color-border)]/40 bg-[color:var(--color-primary)]/10 p-2.5 text-[color:var(--color-primary)]">
+        <div className="rounded-md bg-[var(--admin-lime)] p-2.5 text-[color:var(--color-background)]">
           <Icon size={18} />
         </div>
       </AdminCardContent>

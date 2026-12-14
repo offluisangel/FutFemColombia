@@ -2,11 +2,19 @@ import { describe, expect, it, vi } from "vitest"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import {
   saveStandingsToSupabase,
+  saveScorersToSupabase,
   saveMatchesToSupabase,
   saveUpcomingToSupabase,
   saveCuadrangularFixturesToSupabase,
   mergeFields,
 } from "@/lib/save-to-supabase"
+
+it("no importa una vista previa de goleadoras si cambió la temporada", async () => {
+  const { supabase, upserts } = buildSupabaseMock({ seasons: [{ id: "2027", is_active: true }] })
+  const row = { season_id: "2026", player_id: 5, pos: 1, name: "Ana", team_name: "Cali", goals: 11, photo_uuid: null }
+  await expect(saveScorersToSupabase([row], supabase)).rejects.toThrow("temporada activa cambió")
+  expect(upserts).toEqual([])
+})
 
 type Row = Record<string, unknown>
 type AnyFn = (...args: unknown[]) => unknown
@@ -16,17 +24,17 @@ function buildSupabaseMock(initial: {
   seasons?: Row[]
   matches?: Row[]
 }) {
-  const upserts: Array<{ table: string; rows: Row[] }> = []
+  const upserts: Array<{ table: string; rows: Row[]; onConflict: string }> = []
   const tables: Record<string, Row[]> = {
     teams: initial.teams ?? [],
-    seasons: initial.seasons ?? [],
+    seasons: (initial.seasons ?? []).map(row => ({ name: "2026", ...row })),
     matches: initial.matches ?? [],
     standings: [],
   }
 
   const root: any = {}
   let filters: Row = {}
-  let upsertArgs: { rows: Row[] } | null = null
+  let upsertArgs: { rows: Row[]; onConflict: string } | null = null
   let currentTable = ""
 
   const thenable = (v: unknown) => {
@@ -41,8 +49,8 @@ function buildSupabaseMock(initial: {
       filters = { ...filters, [k]: v }
       return q
     },
-    upsert: (rows: Row[]) => {
-      upsertArgs = { rows }
+    upsert: (rows: Row[], { onConflict }: { onConflict: string }) => {
+      upsertArgs = { rows, onConflict }
       return q
     },
     single: () =>
@@ -61,7 +69,7 @@ function buildSupabaseMock(initial: {
         ...r,
       }))
       tables[table] = [...(tables[table] ?? []), ...rows]
-      upserts.push({ table, rows })
+      upserts.push({ table, rows, onConflict: upsertArgs.onConflict })
       upsertArgs = null
       return { data: rows, error: null }
     }
@@ -107,11 +115,26 @@ describe("mergeFields", () => {
 })
 
 describe("saveStandingsToSupabase", () => {
+  const standing = { pos: 1, name: "Cali", pts: 15, pj: 8, pg: 5, pe: 2, pp: 1, gf: 20, gc: 8, dif: 12 }
+
+  it("sin temporada activa no escribe equipos ni posiciones", async () => {
+    const { supabase, upserts } = buildSupabaseMock({})
+    await expect(saveStandingsToSupabase([standing], supabase)).rejects.toThrow("No active season found")
+    expect(upserts).toEqual([])
+  })
+
+  it("rechaza la vista previa de otra temporada antes de escribir", async () => {
+    const { supabase, upserts } = buildSupabaseMock({ seasons: [{ id: "2027", is_active: true }] })
+    const stale = { ...standing, season_id: "2026" }
+    await expect(saveStandingsToSupabase([stale], supabase)).rejects.toThrow("La temporada activa cambió")
+    expect(upserts).toEqual([])
+  })
+
   it("hace upsert de teams y mapea results a team_id", async () => {
-    const { supabase, upserts } = buildSupabaseMock({ teams: [] })
+    const { supabase, upserts } = buildSupabaseMock({ seasons: [{ id: "2027", is_active: true }] })
 
     await saveStandingsToSupabase(
-      [{ pos: 1, name: "Cali", pts: 15, pj: 8, pg: 5, pe: 2, pp: 1, gf: 20, gc: 8, dif: 12 }],
+      [standing],
       supabase,
     )
 
@@ -119,7 +142,9 @@ describe("saveStandingsToSupabase", () => {
     expect(teamUpsert?.rows[0]).toMatchObject({ name: "Cali", slug: "cali" })
 
     const standingsUpsert = upserts.find((u) => u.table === "standings")
+    expect(standingsUpsert?.onConflict).toBe("season_id,team_id")
     expect(standingsUpsert?.rows[0]).toMatchObject({
+      season_id: "2027",
       team_id: "id-teams-cali",
       pos: 1,
       dif: 12,
@@ -231,5 +256,46 @@ describe("saveCuadrangularFixturesToSupabase", () => {
       expect.objectContaining({ local_score: 0, away_score: 1, status: "played" }),
       expect.objectContaining({ local_score: 1, away_score: 0, status: "live" }),
     ]))
+  })
+})
+describe("temporada de las fuentes externas", () => {
+  const seasons = [{ id: "new", name: "2027", is_active: true }]
+
+  it("rechaza la tabla de Win Sports 2026 antes de escribir equipos o posiciones", async () => {
+    const { fetchStandings } = await import("@/lib/winsports-api")
+    const { supabase, upserts } = buildSupabaseMock({ seasons })
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      expect(new URL(url).searchParams.get("stageId")).toBe("85b4l7dazn8mc4fivur3lkb2s")
+      return Response.json({ standings: [{ ranking: [{
+        rank: 1, contestantShortName: "Cali", points: 39, matchesPlayed: 13,
+        matchesWon: 13, matchesDrawn: 0, matchesLost: 0,
+        goalsFor: 26, goalsAgainst: 0, goalDifference: 26,
+      }] }] })
+    }))
+    try {
+      const rows = await fetchStandings()
+      await expect(saveStandingsToSupabase(rows, supabase)).rejects.toThrow("2026")
+      expect(upserts).toEqual([])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("no guarda partidos de la fuente de 2026 para 2027", async () => {
+    const { supabase, upserts } = buildSupabaseMock({ seasons })
+    await expect(saveMatchesToSupabase([{ jornada: 1, fecha: "2026-01-01", partidos: [] }], supabase, "regular")).rejects.toThrow("2026")
+    expect(upserts).toEqual([])
+  })
+
+  it("no guarda goleadoras de la competición por defecto para 2027", async () => {
+    const { supabase, upserts } = buildSupabaseMock({ seasons })
+    vi.stubEnv("DIMAYOR_COMPETITION_ID", "171697")
+    try {
+      const row = { player_id: 5, pos: 1, name: "Ana", team_name: "Cali", goals: 11, photo_uuid: null }
+      await expect(saveScorersToSupabase([row], supabase)).rejects.toThrow("2026")
+      expect(upserts).toEqual([])
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })
