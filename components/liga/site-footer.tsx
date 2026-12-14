@@ -14,14 +14,14 @@ export async function SiteFooter() {
   return (
     <footer
       aria-label="Pie de página"
-      className="mt-auto border-t border-[color:var(--color-border)]/20 px-4 py-6 md:px-8 md:py-8"
+      className="mt-auto bg-[#190f20] text-[#fff9ef] border-t border-[#ff80cd]/40 px-4 py-6 md:px-8 md:py-8"
     >
-      <div className="container mx-auto flex items-center gap-3 sm:gap-5">
+      <div className="max-w-6xl mx-auto flex items-center flex-wrap gap-3 sm:gap-5">
         {/* Identidad → home */}
         <Link
           href="/"
           aria-label="Liga F — volver al inicio"
-          className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-sm focus-visible:outline-none"
+          className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-sm"
         >
           <img
             src="/icon.webp"
@@ -29,14 +29,14 @@ export async function SiteFooter() {
             className="h-8 w-8 rounded-full transition-transform duration-200 group-hover:scale-105"
           />
           <div>
-            <p className="font-serif text-sm font-bold uppercase leading-none">Liga F</p>
+            <p className="italic tracking-tight text-xl font-bold uppercase leading-none">Liga F</p>
             <p className="mt-0.5 hidden font-mono text-[10px] text-[color:var(--color-foreground-muted)] sm:block">
               Fútbol femenino colombiano
             </p>
           </div>
         </Link>
 
-        {/* Redes sociales */}
+        <Link className="text-sm font-bold hover:underline" href="/cuadrangulares">Cuadrangulares ↗</Link>
         <div className="flex shrink-0 items-center gap-1.5">
           {SOCIAL_LINKS.map(({ Icon, href, label }) => (
             <a
