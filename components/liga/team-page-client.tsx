@@ -96,66 +96,43 @@ export function TeamPageClient({
     : isActive
       ? "En competencia"
       : "Participación finalizada";
-  const statusClass = isChampion
-    ? "bg-[color:var(--color-primary)]/15 text-[color:var(--color-primary)]"
-    : isActive
-      ? "bg-[color:var(--color-success)]/15 text-[color:var(--color-success)]"
-      : "bg-[color:var(--color-muted)]/25 text-[color:var(--color-foreground-muted)]";
-
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[color:var(--color-background)] text-[color:var(--color-foreground)] selection:bg-[color:var(--color-primary)]/30">
+    <main className={styles.root}>
       <SiteHeader teams={teams} />
       {isChampion && <ChampionConfetti />}
-      <div className={`mx-auto max-w-7xl space-y-8 px-4 pb-10 pt-28 md:px-8 md:pt-20 ${styles.page}`}>
-        <section className={`overflow-hidden rounded-2xl border border-[color:var(--color-border)]/25 bg-[color:var(--color-card)]/20 shadow-sm ${styles.hero}`} aria-labelledby="team-title">
-          <div className="grid md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]">
-            <div className={`flex items-center justify-center border-b border-[color:var(--color-border)]/20 bg-[color:var(--color-primary)]/[0.06] px-6 py-6 md:border-b-0 md:border-r md:px-5 md:py-7 ${styles.identity}`}>
-              <div className="flex items-center gap-4 text-center md:flex-col">
-                <TeamShield
-                  teamName={team.name}
-                  shieldUrl={shieldUrl}
-                  sizeClassName="h-24 w-24 md:h-28 md:w-28"
-                  tone="primary"
-                />
-                <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-foreground-muted)]">
-                  <MapPin size={12} className="text-[color:var(--color-primary)]" aria-hidden="true" />
-                  {info.ciudad}
-                </span>
-              </div>
+      <div className={styles.page}>
+        <section className={styles.hero} aria-labelledby="team-title">
+          <div className={styles.identity}>
+            <svg className={styles.pitch} viewBox="0 0 300 360" fill="none" aria-hidden="true">
+              <g stroke="currentColor" strokeWidth="2">
+                <path d="M16 16H284V344H16Z M16 180H284 M65 16V76H235V16 M110 16V40H190V16 M65 344V284H235V344 M110 344V320H190V344" />
+                <path d="M119 76Q150 111 181 76 M119 284Q150 249 181 284" />
+                <circle cx="150" cy="180" r="73" />
+              </g>
+              <g stroke="currentColor" strokeWidth="5">
+                <path d="M35 90l18 18m0-18-18 18 M214 297l18 18m0-18-18 18" />
+                <circle cx="252" cy="111" r="9" />
+                <path strokeDasharray="8 7" d="M230 206Q314 68 177 53 M53 208Q7 311 129 306" />
+                <path d="M191 41l-16 12 14 15 M116 293l16 13-14 14" />
+              </g>
+            </svg>
+            <div className={styles.crest}>
+              <TeamShield teamName={team.name} shieldUrl={shieldUrl} sizeClassName="size-3/4" tone="primary" />
             </div>
-
-            <div className="flex min-w-0 flex-col justify-center p-5 md:p-7 lg:p-8">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className={`inline-flex items-center rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${statusClass}`}>
-                  {statusLabel}
-                </span>
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-foreground-muted)]">
-                  Liga Femenina {year}
-                </span>
-              </div>
-
-              <h1 id="team-title" className="mt-3 w-full text-balance font-serif text-[clamp(2.35rem,4.5vw,4.5rem)] font-black uppercase leading-[0.9] tracking-[-0.03em]">
-                {info.nombreCompleto}
-              </h1>
-              <p className="mt-4 w-full font-mono text-sm leading-6 text-[color:var(--color-foreground)]/80">
-                {description}
-              </p>
-
-              <div className="mt-5 grid grid-cols-3 border-t border-[color:var(--color-border)]/25 pt-4 font-mono tabular-nums">
-                <div>
-                  <span className="block font-serif text-2xl font-black text-[color:var(--color-primary)] md:text-3xl">{team.pos}°</span>
-                  <span className="mt-0.5 block text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-foreground-muted)]">Posición</span>
-                </div>
-                <div className="border-x border-[color:var(--color-border)]/20 px-4 md:px-5">
-                  <span className="block font-serif text-2xl font-black md:text-3xl">{team.pts}</span>
-                  <span className="mt-0.5 block text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-foreground-muted)]">Puntos</span>
-                </div>
-                <div className="pl-4 md:pl-5">
-                  <span className="block font-serif text-2xl font-black md:text-3xl">{team.pj}</span>
-                  <span className="mt-0.5 block text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-foreground-muted)]">Partidos</span>
-                </div>
-              </div>
+          </div>
+          <div className={styles.profile}>
+            <div className={styles.byline}>
+              <span>Liga Femenina {year}</span>
+              <span><MapPin size={14} aria-hidden="true" /> {info.ciudad}</span>
+              <span data-status={competitionStatus}>{statusLabel}</span>
             </div>
+            <h1 id="team-title">{info.nombreCompleto}</h1>
+            <p>{description}</p>
+            <dl className={styles.highlights}>
+              <div><dt>Posición</dt><dd>{team.pos}°</dd></div>
+              <div><dt>Puntos</dt><dd>{team.pts}</dd></div>
+              <div><dt>Partidos</dt><dd>{team.pj}</dd></div>
+            </dl>
           </div>
         </section>
 
@@ -163,14 +140,14 @@ export function TeamPageClient({
           <TeamStats team={team} />
         </div>
 
-        <section className={`grid gap-6 md:grid-cols-2 ${styles.matchSections}`} aria-label="Calendario y resultados del equipo">
-          <section className={`overflow-hidden rounded-2xl border border-[color:var(--color-border)]/30 bg-[color:var(--color-card)]/15 ${styles.results}`} aria-labelledby="recent-results-title">
-            <div className="flex flex-col items-start justify-between gap-4 border-b border-[color:var(--color-border)]/25 p-5 sm:flex-row sm:items-end md:p-6">
+        <section className={styles.matchSections} aria-label="Calendario y resultados del equipo">
+          <section className={styles.results} aria-labelledby="recent-results-title">
+            <div className={styles.sectionHeading}>
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">Últimas jornadas</p>
-                <h2 id="recent-results-title" className="mt-1 font-serif text-2xl font-bold uppercase tracking-[-0.02em]">Resultados recientes</h2>
+                <p>Últimas jornadas</p>
+                <h2 id="recent-results-title">Resultados recientes</h2>
               </div>
-              <span className="shrink-0 font-mono text-[11px] text-[color:var(--color-foreground-muted)]">{recentResults.length} partidos</span>
+              <span>{recentResults.length} partidos</span>
             </div>
             {recentResults.length === 0 ? (
               <div className="p-8 text-center font-mono text-sm leading-6 text-[color:var(--color-foreground-muted)]">
@@ -190,14 +167,15 @@ export function TeamPageClient({
                   const lost = teamScore < opponentScore;
 
                   return (
-                    <div key={`${match.fecha}-${match.local}-${i}`} className={`group p-4 transition-colors hover:bg-[color:var(--color-primary)]/5 md:p-5 ${styles.matchRow}`}>
-                      <span className={`mb-3 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-primary)] ${styles.matchMeta}`}>
-                        <CalendarDays size={13} aria-hidden="true" /> {phaseLabel(match.phase, match.leg, match.jornada)}<span className="sr-only">, </span>{match.fecha && formatMatchDate(match.fecha, match.hora)}
+                    <div key={`${match.fecha}-${match.local}-${i}`} className={styles.matchRow}>
+                      <span className={styles.matchMeta}>
+                        <CalendarDays size={13} aria-hidden="true" /> {phaseLabel(match.phase, match.leg, match.jornada)}
+                          {match.fecha && <span>{formatMatchDate(match.fecha, match.hora)}</span>}
                       </span>
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-4" aria-label={`${match.local} ${match.golesLocal}, ${match.visitante} ${match.golesVisitante}`}>
+                      <div className={styles.matchup} aria-label={`${match.local} ${match.golesLocal}, ${match.visitante} ${match.golesVisitante}`}>
                         <div className="flex items-center gap-1.5 md:gap-2 min-w-0 justify-end">
                           <span
-                            className={`font-mono text-xs md:text-sm truncate ${
+                            className={`text-xs md:text-sm wrap-anywhere ${
                               isLocal
                                 ? "font-bold text-[color:var(--color-foreground)]"
                                 : "text-[color:var(--color-foreground-muted)]"
@@ -263,7 +241,7 @@ export function TeamPageClient({
                             }
                           />
                           <span
-                            className={`font-mono text-xs md:text-sm truncate ${
+                            className={`text-xs md:text-sm wrap-anywhere ${
                               !isLocal
                                 ? "font-bold text-[color:var(--color-foreground)]"
                                 : "text-[color:var(--color-foreground-muted)]"
@@ -280,16 +258,14 @@ export function TeamPageClient({
             )}
           </section>
 
-          <section className={`overflow-hidden rounded-2xl border border-[color:var(--color-border)]/30 bg-[color:var(--color-card)]/15 ${styles.upcoming}`} aria-labelledby="upcoming-matches-title">
-            <div className="flex flex-col items-start justify-between gap-4 border-b border-[color:var(--color-border)]/25 p-5 sm:flex-row sm:items-end md:p-6">
-              <div className="min-w-0">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">Agenda</p>
-                <h2 id="upcoming-matches-title" className="mt-1 font-serif text-2xl font-bold uppercase tracking-[-0.02em]">Próximos partidos</h2>
+          <section className={styles.upcoming} aria-labelledby="upcoming-matches-title">
+            <div className={styles.sectionHeading}>
+              <div>
+                <p>Agenda</p>
+                <h2 id="upcoming-matches-title">Próximos partidos</h2>
               </div>
-              <div className="flex max-w-full flex-col items-start gap-2 sm:shrink-0 sm:items-end">
-                <CalendarSubscription href={calendarUrl ?? `/api/calendar/team/${encodeURIComponent(info.slug)}`} />
-                <span className="font-mono text-[11px] text-[color:var(--color-foreground-muted)]">{upcomingMatches.length} programados</span>
-              </div>
+              <span>{upcomingMatches.length} programados</span>
+              <CalendarSubscription href={calendarUrl ?? `/api/calendar/team/${encodeURIComponent(info.slug)}`} />
             </div>
             {upcomingMatches.length === 0 ? (
               <div className="p-8 text-center font-mono text-sm leading-6 text-[color:var(--color-foreground-muted)]">
@@ -301,11 +277,11 @@ export function TeamPageClient({
                   const isLocal = match.local === team.name;
 
                   return (
-                    <div key={`${match.fecha}-${match.local}-${i}`} className={`group p-4 transition-colors hover:bg-[color:var(--color-primary)]/5 md:p-5 ${styles.matchRow}`}>
-                      <div className={`mb-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-4 ${styles.matchup}`}>
+                    <div key={`${match.fecha}-${match.local}-${i}`} className={styles.matchRow}>
+                      <div className={styles.matchup}>
                         <div className="flex items-center gap-1.5 md:gap-2 min-w-0 justify-end">
                           <span
-                            className={`font-mono text-xs md:text-sm truncate ${
+                            className={`text-xs md:text-sm wrap-anywhere ${
                               isLocal
                                 ? "font-bold text-[color:var(--color-foreground)]"
                                 : "text-[color:var(--color-foreground-muted)]"
@@ -321,7 +297,7 @@ export function TeamPageClient({
                           />
                         </div>
 
-                        <span className="font-serif text-xs text-[color:var(--color-foreground)]/20 font-bold px-1">
+                        <span className={styles.versus}>
                           VS
                         </span>
 
@@ -333,7 +309,7 @@ export function TeamPageClient({
                             tone={!isLocal ? "primary" : "muted"}
                           />
                           <span
-                            className={`font-mono text-xs md:text-sm truncate ${
+                            className={`text-xs md:text-sm wrap-anywhere ${
                               !isLocal
                                 ? "font-bold text-[color:var(--color-foreground)]"
                                 : "text-[color:var(--color-foreground-muted)]"
@@ -344,29 +320,27 @@ export function TeamPageClient({
                         </div>
                       </div>
                       <div className={`flex items-center justify-between ${styles.fixtureMeta}`}>
-                        <span className={`inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-primary)] ${styles.matchMeta}`}>
-                          <CalendarDays size={13} aria-hidden="true" /> {phaseLabel(match.phase, match.leg, match.jornada)}<span className="sr-only">, </span>{match.fecha && formatMatchDate(match.fecha, match.hora)}
+                        <span className={styles.matchMeta}>
+                          <CalendarDays size={13} aria-hidden="true" /> {phaseLabel(match.phase, match.leg, match.jornada)}
+                          {match.fecha && <span>{formatMatchDate(match.fecha, match.hora)}</span>}
                         </span>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <a
-                            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(match.local)}+vs+${encodeURIComponent(match.visitante)}+Liga+Femenina+${year}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Buscar transmisión: ${match.local} vs ${match.visitante}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border)]/20 bg-[color:var(--color-muted)]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[color:var(--color-foreground-muted)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-primary-foreground)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)]"
-                          >
-                            <ExternalLink size={10} aria-hidden="true" />
-                            Ver
-                          </a>
-                        </div>
+                        <a
+                          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(match.local)}+vs+${encodeURIComponent(match.visitante)}+Liga+Femenina+${year}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Buscar transmisión: ${match.local} vs ${match.visitante}`}
+                        >
+                          <ExternalLink size={14} aria-hidden="true" />
+                          Buscar transmisión
+                        </a>
                         <a
                           href={buildMatchYoutubeSearchUrl(match.local, match.visitante, year)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border)]/20 bg-[color:var(--color-muted)]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[color:var(--color-foreground-muted)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-primary-foreground)] transition-colors shrink-0"
+                          aria-label={`Ver en YouTube: ${match.local} vs ${match.visitante}`}
                         >
-                          <ExternalLink size={10} />
-                          Ver
+                          <ExternalLink size={14} aria-hidden="true" />
+                          Ver en YouTube
                         </a>
                       </div>
                     </div>
