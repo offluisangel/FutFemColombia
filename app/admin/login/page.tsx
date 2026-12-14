@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -40,8 +41,14 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[color:var(--color-background)] px-4 py-14">
-      <div className="mx-auto max-w-md">
+    <main className="admin-login">
+      <div className="w-full max-w-md">
+        <div className="mb-7 flex items-center gap-4">
+          <Image src="/icon.webp" width={72} height={72} alt="" />
+          <h1 className="text-3xl font-black leading-none sm:text-4xl">
+            Liga Femenina <span className="block text-[color:var(--color-primary)]">de Colombia</span>
+          </h1>
+        </div>
         <AdminCard>
           <AdminCardHeader
             title="Iniciar sesión"
@@ -88,7 +95,7 @@ export default function AdminLogin() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full"
+                className="h-11 w-full font-bold"
               >
                 {loading ? "Entrando..." : "Entrar"}
               </Button>
@@ -96,6 +103,6 @@ export default function AdminLogin() {
           </AdminCardContent>
         </AdminCard>
       </div>
-    </div>
+    </main>
   );
 }

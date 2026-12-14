@@ -16,3 +16,10 @@ if (!title || getComputedStyle(title).color !== 'rgb(253, 236, 250)') {
   throw new Error('Mobile carousel title changed');
 }
 ```
+
+## Branding and admin
+
+- On the home and final-stage pages check that the original league logo loads upright beside the title, without covering it. The footer must not contain a link to `/cuadrangulares`.
+- Open `/admin/login` without signing in. Check that the submit button is lime at rest and ivory on hover, and both fields show keyboard focus.
+- In an isolated admin shell with sample data, check a page heading, a stat card and a table at each width. At 390px open the menu, verify each navigation link is at least 44 CSS pixels high, then close it with Escape.
+- Return to the home page. Verify that the admin palette no longer applies.

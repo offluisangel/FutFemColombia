@@ -12,16 +12,16 @@ export function AdminPageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 flex-1">
+    <header className="admin-heading mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5">
+      <div className="min-w-0 flex-1 basis-64">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-[color:var(--color-primary)]">
           {eyebrow}
         </p>
-        <h1 className="mt-1 font-serif text-3xl font-black uppercase leading-none text-[color:var(--color-foreground)] md:text-4xl">
+        <h1 className="mt-1 text-3xl font-black uppercase leading-none text-[color:var(--color-foreground)] md:text-5xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-2 max-w-3xl font-mono text-sm text-[color:var(--color-foreground)]/70">
+          <p className="mt-2 max-w-3xl text-sm text-[color:var(--color-foreground)]/70">
             {description}
           </p>
         )}

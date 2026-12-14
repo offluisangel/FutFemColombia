@@ -1,0 +1,120 @@
+/* Radix mounts sheets and dialogs next to the app, outside the layout. */
+body:has(.admin-edition) {
+  --admin-lime: #d6ff53;
+  --background: #190f20;
+  --foreground: #fff9ef;
+  --card: #2a1931;
+  --muted: #40294a;
+  --muted-foreground: #d5bfd7;
+  --primary: #ff80cd;
+  --primary-foreground: var(--background);
+  --secondary: #492c50;
+  --accent: #502442;
+  --border: #a488ae;
+  --input: #967e9f;
+  --ring: var(--admin-lime);
+  --destructive: #ff94a9;
+  --destructive-foreground: var(--background);
+  --popover: var(--card);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-popover: var(--popover);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+
+body:has(.admin-edition) :is(h1, h2, [data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
+.admin-edition .admin-heading { border-color: #59405f; }
+.admin-edition .admin-heading h1 { margin-top: .55rem; }
+.admin-edition .admin-heading p:first-child {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--admin-lime);
+  font-weight: 700;
+}
+.admin-edition .admin-heading p:first-child::before {
+  content: '';
+  width: 2.25rem;
+  height: .8rem;
+  transform: skew(-25deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 9px);
+}
+
+.admin-login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(ellipse at bottom left, #502442, transparent 55%);
+}
+.admin-login section { border-top: 4px solid var(--primary); }
+.admin-login button[type='submit'] { --primary: var(--admin-lime); }
+.admin-login button[type='submit']:hover { --primary: var(--foreground); }
+
+.admin-edition table { font-size: .9rem; }
+.admin-edition th {
+  background: #211227;
+  color: var(--primary);
+  font: 700 .75rem/1.5 ui-monospace, monospace;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.admin-edition :is(th, td) { padding: .75rem; }
+.admin-edition tbody tr { border-bottom: 1px solid #49364e; }
+.admin-edition tbody tr:hover { background: #392440; }
+
+body:has(.admin-edition) [data-slot='button'] {
+  border-radius: .4rem;
+  font-weight: 700;
+}
+body:has(.admin-edition) [data-slot='button'].bg-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+body:has(.admin-edition) [data-slot='button'].bg-destructive {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+body:has(.admin-edition) :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  border-color: var(--input);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+body:has(.admin-edition) :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+body:has(.admin-edition) :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+  border-radius: .5rem;
+  border-color: #59405f;
+  background: var(--card);
+}
+
+@media (max-width: 639px) {
+  .admin-edition :is(th, td) { padding: .6rem; }
+  body:has(.admin-edition) nav a { min-height: 44px; }
+}

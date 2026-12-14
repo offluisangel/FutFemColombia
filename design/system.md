@@ -96,3 +96,13 @@ The shield carousel retains the global palette. The edition begins below it. Do 
 | `--lime` | `#d6ff53` | Scores, selected tab | components/liga/home-tabs.module.css |
 
 Use heavy italic Arial with a sans-serif fallback for section titles, monospaced metadata and tabular numbers. At narrow widths keep results centered between the two clubs. See components/liga/home-tabs.module.css.
+
+## League logo and admin edition
+
+Use the original transparent `public/icon.webp` upright on the home and final-stage covers. It repeats the page identity, so its alternative text is empty. Keep the shield carousel separate. The footer contains the home link, season and social links only.
+
+The admin layout mounts `.admin-edition`. The theme in `app/admin/edition.css` follows that marker so portaled sheets and dialogs share its colors without changing the public header. Use pink for primary actions and table headings, lime for the active navigation item and focus outline, and sentence case for body text and forms. Keep dense tables scrollable inside their container.
+
+| Local token | Value | Role | Source |
+|---|---|---|---|
+| `--admin-lime` | `#d6ff53` | Navigation, focus, sign-in | app/admin/edition.css |
