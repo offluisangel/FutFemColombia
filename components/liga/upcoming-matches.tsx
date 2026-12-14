@@ -32,7 +32,7 @@ export function UpcomingMatches({
   const displayJornada = !mini ? nextJornada : upcoming[0]?.jornada;
 
   const chipText = (m: UpcomingMatch) =>
-    m.phase_label ?? (m.group_name ? `Grupo ${m.group_name} · Jornada ${m.jornada}` : null);
+    m.phase_label ?? (m.group_name ? `Grupo ${m.group_name}, jornada ${m.jornada}` : null);
 
   const whenText = (m: UpcomingMatch) => {
     const base = formatMatchDate(m.fecha, m.hora);

@@ -48,7 +48,7 @@ function OverviewFixtures({
         <li key={`${match.jornada}-${match.local}-${match.visitante}-${index}`} className="py-4 first:pt-0 last:pb-0">
           <p className="mb-3 font-mono text-xs text-[color:var(--color-foreground-muted)]">
             {formatMatchDate(match.fecha, match.hora)}
-            {match.phase_label ? ` · ${match.phase_label}` : match.group_name ? ` · Grupo ${match.group_name}` : ""}
+            {match.phase_label ? ` — ${match.phase_label}` : match.group_name ? `, grupo ${match.group_name}` : ""}
           </p>
           <div className="flex items-center gap-2 sm:gap-3">
             <TeamShield teamName={match.local} shieldUrl={match.shield_local} sizeClassName="h-8 w-8" />
@@ -249,7 +249,7 @@ export function HomePageClient({
   const seasonYearLabel = seasonYear(seasonName);
   const finalStageHeading =
     finalStageStatus === "finished"
-      ? `Temporada finalizada · ${seasonYearLabel}`
+      ? `Temporada ${seasonYearLabel} finalizada`
       : finalStageStatus === "final_running"
       ? `Final ${seasonYearLabel}`
       : finalStageStatus === "semifinals_running"

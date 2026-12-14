@@ -100,7 +100,7 @@ export function StageStandingsCrud({ rows, seasons, teams }: { rows: StageStandi
     <AdminCard>
       <AdminCardHeader
         title="Tabla de cuadrangulares"
-        description={isGrouped ? `Grupo ${group} — 4 equipos · posiciones 1..4 según clasificación` : "Fase sin grupos"}
+        description={isGrouped ? `Grupo ${group} — 4 equipos, posiciones de 1 a 4 según clasificación` : "Fase sin grupos"}
       />
       <AdminCardContent>
         <div className={`mb-4 grid gap-3 ${isGrouped ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
@@ -108,7 +108,7 @@ export function StageStandingsCrud({ rows, seasons, teams }: { rows: StageStandi
             <option value="">Seleccionar temporada</option>
             {seasons.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} {s.is_active ? "· activa" : ""}
+                {s.name} {s.is_active ? "(activa)" : ""}
               </option>
             ))}
           </AdminSelect>

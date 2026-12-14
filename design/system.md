@@ -1,4 +1,4 @@
-# FutFem Colombia · styles/globals.css
+# FutFem Colombia — styles/globals.css
 
 ## Colors and dimensions
 
@@ -83,7 +83,7 @@ No shared shadow token.
 ## Motion
 No shared timing tokens. Static samples.
 
-## Tribuna · public pages
+## Tribuna — public pages
 
 The shield carousel retains the global palette. The edition begins below it. Do not redefine global variables for the new palette: the header and administration also consume them.
 
