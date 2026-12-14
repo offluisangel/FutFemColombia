@@ -52,14 +52,25 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const supabase = await createClient()
 
-  const [teamsRes, standingsRes, matchesRes, scorersRes, finalStageStatusRes, seasonName] = await Promise.all([
+  const [teamsRes, finalStageStatusRes] = await Promise.all([
     supabase.from("teams").select("id, name, slug, shield_url"),
-    supabase.from("standings").select("*").order("pos", { ascending: true }),
-    supabase.from("matches").select("*").order("match_date", { ascending: true }),
-    supabase.from("scorers").select("pos, player_id, name, team_name, goals, photo_uuid").order("goals", { ascending: false }).order("pos", { ascending: true }).limit(10),
     getFinalStageStatus(),
-    getActiveSeasonName(),
   ])
+
+  // Use the same season for the banner, regular league, playoffs and structured data.
+  const { season: seasonName, seasonId } = finalStageStatusRes
+  const [standingsRes, matchesRes, scorersRes] = seasonId
+    ? await Promise.all([
+        supabase.from("standings").select("*").eq("season_id", seasonId).order("pos"),
+        supabase.from("matches").select("*").eq("season_id", seasonId).order("match_date"),
+        supabase.from("scorers")
+          .select("pos, player_id, name, team_name, goals, photo_uuid")
+          .eq("season_id", seasonId)
+          .order("goals", { ascending: false })
+          .order("pos")
+          .limit(10),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }]
 
   const year = seasonYear(seasonName)
   const teams = (teamsRes.data ?? []) as TeamInfo[]

@@ -31,9 +31,9 @@ export function ScorersTable({ scorers: initial, seasons, teams }: { scorers: Sc
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Scorer | null>(null);
-  const [seasonFilter, setSeasonFilter] = useState("");
-  const [form, setForm] = useState<Form>(emptyForm);
   const activeSeasonId = seasons.find((s) => s.is_active)?.id ?? "";
+  const [seasonFilter, setSeasonFilter] = useState(activeSeasonId);
+  const [form, setForm] = useState<Form>(emptyForm);
   const reset = () => { setForm({ ...emptyForm, season_id: activeSeasonId || seasons[0]?.id || "" }); setEditing(null); };
   const edit = (scorer: Scorer) => { setEditing(scorer); setForm({ season_id: scorer.season_id, player_id: String(scorer.player_id), name: scorer.name, team_id: scorer.team_id ?? "", team_name: scorer.team_name ?? "", goals: String(scorer.goals), pos: String(scorer.pos) }); setOpen(true); };
   const save = async () => {

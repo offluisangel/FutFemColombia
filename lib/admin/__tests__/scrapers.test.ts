@@ -24,6 +24,7 @@ vi.mock("@/lib/save-to-supabase", () => ({
   saveMatchesToSupabase: vi.fn(),
   saveResultsToSupabase: vi.fn(),
   saveStandingsToSupabase: vi.fn(),
+  saveScorersToSupabase: vi.fn(),
   saveUpcomingToSupabase: vi.fn(),
 }))
 
@@ -166,7 +167,11 @@ it("no compara goleadoras contra otra temporada", async () => {
     seasons: [{ id: "2027", is_active: true }],
     scorers: [{ season_id: "2026", player_id: 5, goals: 12 }],
   })
-  const preview = await buildScraperPreview("scorers", [{ player_id: 5, name: "Ana", goals: 1 }], supabase)
+  const raw = [{ player_id: 5, name: "Ana", goals: 1 }]
+  await expect(applyScraperData("scorers", raw, supabase)).rejects.toThrow("sin temporada")
+  const preview = await buildScraperPreview("scorers", raw, supabase)
+  await applyScraperData("scorers", JSON.parse(JSON.stringify(raw)), supabase)
+  expect(save.saveScorersToSupabase).toHaveBeenCalledWith([{ ...raw[0], season_id: "2027" }], supabase)
   expect(preview.diff[0]).toMatchObject({ type: "create", after: { goals: 1, season_id: "2027" } })
 })
 

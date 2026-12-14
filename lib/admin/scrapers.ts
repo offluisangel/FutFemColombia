@@ -297,7 +297,11 @@ export async function applyScraperData(
   }
 
   if (scraper === "scorers") {
-    await saveScorersToSupabase(rawData as Scorer[], supabase);
+    const rows = rawData as (Scorer & { season_id?: string })[];
+    if (rows.some((row) => !row.season_id)) {
+      throw new Error("Vista previa sin temporada. Genera una nueva vista previa.");
+    }
+    await saveScorersToSupabase(rows, supabase);
     return;
   }
 
@@ -745,6 +749,8 @@ async function buildScorersPreview(rawData: Scorer[], supabase: SupabaseClient) 
   }
   const { data: existingRows } = await supabase.from("scorers").select("*").eq("season_id", season.id);
   const existing = new Map((existingRows ?? []).map((row) => [row.player_id, row as JsonRecord]));
+  // Preserve the originating season in scraper_runs.raw_data for delayed approval.
+  for (const scorer of rawData) Object.assign(scorer, { season_id: season.id });
   const normalized = rawData.map((scorer) => ({
     ...scorer,
     season_id: season.id,

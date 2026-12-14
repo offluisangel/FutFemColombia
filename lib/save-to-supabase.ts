@@ -1,6 +1,24 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getActiveSeason } from "@/lib/liga/active-season";
-import type { Scorer } from "@/lib/dimayor-ajax";
+import { DEFAULT_COMPETITION_ID, type Scorer } from "@/lib/dimayor-ajax";
+
+// Win Sports stage IDs in winsports-api.ts belong to the 2026 tournament.
+// Change this mapping alongside the stage IDs, never based on the destination.
+const WIN_SPORTS_YEAR = "2026";
+
+function requireSourceSeason(name: string, sourceYear = WIN_SPORTS_YEAR) {
+  if (!/^\d{4}$/.test(sourceYear) || name?.match(/\b20\d{2}\b/)?.[0] !== sourceYear) {
+    throw new Error(`La fuente de ${sourceYear} no corresponde a la temporada activa (${name}).`);
+  }
+}
+
+function dimayorSourceYear() {
+  const competition = process.env.DIMAYOR_COMPETITION_ID;
+  if (!competition || competition === String(DEFAULT_COMPETITION_ID)) return "2026";
+  const year = process.env.DIMAYOR_COMPETITION_YEAR;
+  if (!year) throw new Error("Configura DIMAYOR_COMPETITION_YEAR para la competición de Dimayor.");
+  return year;
+}
 
 interface Standing {
   pos: number;
@@ -43,14 +61,20 @@ function normalizeTeamName(value: string) {
 }
 
 export async function saveScorersToSupabase(
-  scorers: Scorer[],
+  scorers: (Scorer & { season_id?: string })[],
   supabase: SupabaseClient,
 ) {
   const [{ data: season }, { data: teams }] = await Promise.all([
-    supabase.from("seasons").select("id").eq("is_active", true).single(),
+    supabase.from("seasons").select("id, name").eq("is_active", true).single(),
     supabase.from("teams").select("id, name"),
   ]);
   if (!season) throw new Error("No active season found");
+
+  if (scorers.some((row) => row.season_id !== undefined && row.season_id !== season.id)) {
+    throw new Error("La temporada activa cambió. Genera una nueva vista previa.");
+  }
+
+  requireSourceSeason(season.name, dimayorSourceYear());
 
   const aliases: Record<string, string> = {
     INDSANTAFE: "INDEPENDIENTESANTAFE",
@@ -90,6 +114,8 @@ export async function saveStandingsToSupabase(
   if (standings.some((row) => row.season_id !== undefined && row.season_id !== season.id)) {
     throw new Error("La temporada activa cambió. Genera una nueva vista previa.");
   }
+
+  requireSourceSeason(season.name);
 
   const { data: existingTeams } = await supabase
     .from("teams")
@@ -150,12 +176,9 @@ export async function saveStageStandingsToSupabase(
   stageStandings: StageStandings,
   supabase: SupabaseClient,
 ) {
-  const { data: season } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .single();
+  const season = await getActiveSeason(supabase);
   if (!season) throw new Error("No active season found");
+  requireSourceSeason(season.name);
 
   const { data: teams } = await supabase.from("teams").select("id, name");
   if (!teams) throw new Error("No teams found in DB");
@@ -265,13 +288,9 @@ export async function saveMatchesToSupabase(
 
   const teamMap = new Map(teams.map((t) => [t.name, t.id]));
 
-  const { data: season } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .single();
-
+  const season = await getActiveSeason(supabase);
   if (!season) throw new Error("No active season found");
+  requireSourceSeason(season.name);
 
   const raw: Record<string, Record<string, unknown>> = {};
   const seen = new Set<string>();
@@ -344,13 +363,9 @@ export async function saveUpcomingToSupabase(
 
   const teamMap = new Map(teams.map((t) => [t.name, t.id]));
 
-  const { data: season } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .single();
-
+  const season = await getActiveSeason(supabase);
   if (!season) throw new Error("No active season found");
+  requireSourceSeason(season.name);
 
   const raw: Record<string, Record<string, unknown>> = {};
   const seen = new Set<string>();
@@ -427,12 +442,9 @@ export async function saveCuadrangularFixturesToSupabase(
   const { data: teams } = await supabase.from("teams").select("id, name");
   if (!teams) throw new Error("No teams found in DB");
   const teamMap = new Map(teams.map((t) => [t.name, t.id]));
-  const { data: season } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .single();
+  const season = await getActiveSeason(supabase);
   if (!season) throw new Error("No active season found");
+  requireSourceSeason(season.name);
 
   const raw: Record<string, Record<string, unknown>> = {};
   const seen = new Set<string>();

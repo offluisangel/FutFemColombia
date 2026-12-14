@@ -76,7 +76,7 @@ Permite el upsert idempotente (`ON CONFLICT`) de los scrapers y evita partidos d
 
 ### standings
 
-Antes de desplegar, pausa las importaciones y respalda la tabla. Verifica que las filas históricas corresponden a 2026 y que existe una única temporada llamada `2026`. Aplica `00008_season_standings.sql` y despliega el código compatible antes de reanudar las importaciones. Si hay filas y la temporada falta o está duplicada, la transacción se revierte. Una temporada nueva comienza sin posiciones. No reviertas al esquema de equipo único si ya hay varias temporadas: restaura el respaldo en un entorno aislado y reconcilia los datos primero.
+Antes de desplegar, pausa las importaciones y respalda la tabla. Verifica que las filas históricas corresponden a 2026 y que existe una única temporada llamada `2026`. Aplica `00008_season_standings.sql` y despliega el código compatible antes de reanudar las importaciones. Si hay filas y la temporada falta o está duplicada, la transacción se revierte. Una temporada nueva comienza sin posiciones. Regenera las vistas previas pendientes de posiciones y goleadoras. Antes de importar, comprueba que los identificadores de Win Sports y Dimayor corresponden a la temporada activa: cambiar la temporada en el panel no cambia las fuentes externas. No reviertas al esquema de equipo único si ya hay varias temporadas: restaura el respaldo en un entorno aislado y reconcilia los datos primero.
 
 Prueba aislada: `bash supabase/tests/season-standings.sh` (Docker, sin conexión a Supabase).
 
