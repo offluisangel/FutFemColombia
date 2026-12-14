@@ -231,10 +231,11 @@ export async function applyScraperData(
   supabase: SupabaseClient,
 ) {
   if (scraper === "standings" || scraper === "standings-html") {
-    await saveStandingsToSupabase(
-      rawData as Standing[],
-      supabase,
-    );
+    const rows = rawData as (Standing & { season_id?: string })[];
+    if (rows.some((row) => !row.season_id)) {
+      throw new Error("Vista previa sin temporada. Genera una nueva vista previa.");
+    }
+    await saveStandingsToSupabase(rows, supabase);
     return;
   }
 
@@ -338,10 +339,16 @@ async function buildStandingsPreview(
   supabase: SupabaseClient,
 ) {
   const warnings: string[] = [];
+  const season = await getActiveSeason(supabase);
+  if (!season) {
+    warnings.push("No hay temporada activa.");
+    return { normalized: [], diff: [], warnings, summary: summarize([], 0, warnings) };
+  }
+
   const { data: teams } = await supabase
     .from("teams")
     .select("id, name, full_name, slug, city, shield_url");
-  const { data: standings } = await supabase.from("standings").select("*");
+  const { data: standings } = await supabase.from("standings").select("*").eq("season_id", season.id);
 
   const teamsByName = new Map((teams ?? []).map((team) => [team.name, team]));
   const standingsByTeam = new Map(
@@ -349,8 +356,11 @@ async function buildStandingsPreview(
   );
 
   const normalized = rawData.map((row) => {
+    // Apply receives only the persisted raw_data, not the normalized preview.
+    Object.assign(row, { season_id: season.id });
     const team = teamsByName.get(row.name);
     return {
+      season_id: season.id,
       team_id: team?.id ?? null,
       team_name: row.name,
       pos: row.pos,
@@ -368,6 +378,7 @@ async function buildStandingsPreview(
   const diff: DiffItem[] = normalized.map((row) => {
     const existing = row.team_id ? standingsByTeam.get(row.team_id) : null;
     const after = {
+      season_id: row.season_id,
       team_id: row.team_id,
       pos: row.pos,
       pts: row.pts,
@@ -440,7 +451,7 @@ async function buildStageStandingsPreview(
   for (const group of ["A", "B"] as const) {
     for (const row of rawData[group] ?? []) {
       const teamId = teamMap.get(row.name);
-      const label = `Grupo ${group} · ${row.name} (#${row.pos})`;
+      const label = `Grupo ${group} — ${row.name} (#${row.pos})`;
       if (!teamId) {
         warnings.push(`Equipo no encontrado para ${label}`);
         normalized.push({ label, skipped: true, reason: "Equipo no encontrado" });
@@ -497,7 +508,7 @@ async function normalizeCuadrangular(
   for (const m of list) {
     const localId = teamMap.get(m.local);
     const awayId = teamMap.get(m.visitante);
-    const label = `${m.local} vs ${m.visitante} · J${m.jornada} · Grupo ${m.group_name}`;
+    const label = `${m.local} vs ${m.visitante}, J${m.jornada}, grupo ${m.group_name}`;
     if (!localId || !awayId) {
       warnings.push(`Equipo no encontrado para ${label}`);
       normalized.push({ label, skipped: true, reason: "Equipo no encontrado" });
@@ -571,7 +582,7 @@ async function normalizeMatchdays(
     for (const match of matchday.partidos) {
       const localId = teamMap.get(match.local);
       const awayId = teamMap.get(match.visitante);
-      const label = `${match.local} vs ${match.visitante} · J${matchday.jornada}`;
+      const label = `${match.local} vs ${match.visitante}, J${matchday.jornada}`;
 
       if (!localId || !awayId) {
         warnings.push(`Equipo no encontrado para ${label}`);
@@ -638,7 +649,7 @@ async function normalizeUpcoming(
   for (const match of rawData) {
     const localId = teamMap.get(match.local);
     const awayId = teamMap.get(match.visitante);
-    const label = `${match.local} vs ${match.visitante} · J${match.jornada}`;
+    const label = `${match.local} vs ${match.visitante}, J${match.jornada}`;
 
     if (!localId || !awayId) {
       warnings.push(`Equipo no encontrado para ${label}`);
@@ -727,10 +738,16 @@ async function buildMatchesPreview(
 }
 
 async function buildScorersPreview(rawData: Scorer[], supabase: SupabaseClient) {
-  const { data: existingRows } = await supabase.from("scorers").select("*");
+  const season = await getActiveSeason(supabase);
+  if (!season) {
+    const warnings = ["No hay temporada activa."];
+    return { normalized: [], diff: [], warnings, summary: summarize([], 0, warnings) };
+  }
+  const { data: existingRows } = await supabase.from("scorers").select("*").eq("season_id", season.id);
   const existing = new Map((existingRows ?? []).map((row) => [row.player_id, row as JsonRecord]));
   const normalized = rawData.map((scorer) => ({
     ...scorer,
+    season_id: season.id,
     team_id: null,
     photo_url: scorer.photo_uuid ? `https://dimayor.com.co/wp-json/dimayor/v1/image/${scorer.photo_uuid}` : null,
   }));

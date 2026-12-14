@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getActiveSeason } from "@/lib/liga/active-season";
 import type { Scorer } from "@/lib/dimayor-ajax";
 
 interface Standing {
@@ -81,9 +82,15 @@ export async function saveScorersToSupabase(
 }
 
 export async function saveStandingsToSupabase(
-  standings: Standing[],
+  standings: (Standing & { season_id?: string })[],
   supabase: SupabaseClient,
 ) {
+  const season = await getActiveSeason(supabase);
+  if (!season) throw new Error("No active season found");
+  if (standings.some((row) => row.season_id !== undefined && row.season_id !== season.id)) {
+    throw new Error("La temporada activa cambió. Genera una nueva vista previa.");
+  }
+
   const { data: existingTeams } = await supabase
     .from("teams")
     .select("id, name, full_name, slug, city, shield_url");
@@ -115,6 +122,7 @@ export async function saveStandingsToSupabase(
 
   const standingsRows = standings
     .map((s) => ({
+      season_id: season.id,
       team_id: teamIds[s.name],
       pos: s.pos,
       pts: s.pts,
@@ -130,7 +138,7 @@ export async function saveStandingsToSupabase(
 
   const { error: sErr } = await supabase
     .from("standings")
-    .upsert(standingsRows, { onConflict: "team_id" });
+    .upsert(standingsRows, { onConflict: "season_id,team_id" });
 
   if (sErr) throw new Error(`Error saving standings: ${sErr.message}`);
   console.log(`Saved ${standingsRows.length} standings rows to Supabase`);
