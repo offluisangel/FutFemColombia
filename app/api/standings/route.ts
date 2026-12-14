@@ -1,11 +1,15 @@
+import { getActiveSeason } from "@/lib/liga/active-season"
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 
 export async function GET() {
   const supabase = await createClient()
 
+  const season = await getActiveSeason(supabase)
   const [standingsRes, teamsRes] = await Promise.all([
-    supabase.from("standings").select("*").order("pos", { ascending: true }),
+    season
+      ? supabase.from("standings").select("*").eq("season_id", season.id).order("pos", { ascending: true })
+      : { data: [], error: null },
     supabase.from("teams").select("id, name, slug, shield_url"),
   ])
 

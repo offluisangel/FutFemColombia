@@ -1,3 +1,4 @@
+import { getActiveSeason } from "@/lib/liga/active-season"
 import { createClient } from "@/lib/supabase/server";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { SyncStatusPanel } from "@/components/admin/sync-status-panel";
@@ -9,8 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function AdminStandings() {
   const supabase = await createClient();
 
+  const season = await getActiveSeason(supabase);
   const [standingsRes, teamsRes] = await Promise.all([
-    supabase.from("standings").select("*").order("pos"),
+    season
+      ? supabase.from("standings").select("*").eq("season_id", season.id).order("pos")
+      : { data: [], error: null },
     supabase.from("teams").select("id, name"),
   ]);
 
