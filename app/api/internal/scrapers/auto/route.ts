@@ -163,16 +163,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (!providedSecret || providedSecret !== expectedSecret) {
-      const diag = {
-        hasAuthHeader: !!request.headers.get("authorization"),
-        providedPrefix: providedSecret ? providedSecret.slice(0, 4) : null,
-        providedLength: providedSecret?.length ?? 0,
-        expectedPrefix: expectedSecret?.slice(0, 4) ?? null,
-        expectedLength: expectedSecret?.length ?? 0,
-      }
-      console.error("scrapers/auto auth mismatch:", diag)
       return NextResponse.json(
-        { error: { code: "UNAUTHORIZED", message: "No autorizado" }, diag },
+        { error: { code: "UNAUTHORIZED", message: "No autorizado" } },
         { status: 401 },
       )
     }
